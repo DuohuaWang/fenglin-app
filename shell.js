@@ -49,9 +49,10 @@ let sure=0;$('del').onclick=async()=>{if(!sure){sure=1;$('del').textContent='再
 (async()=>{
  if(!('serviceWorker'in navigator)||!window.caches||!crypto.subtle){show('get');$('f').hidden=true;$('err').textContent='這個瀏覽器不能存離線資料。請用 Safari 開啟，並關掉私密瀏覽。';return}
  reg=navigator.serviceWorker.register('sw.js');reg.catch(()=>{});
- const i=await installed(),manage=location.hash=='#manage';
- if(i&&!manage){try{await navigator.serviceWorker.ready}catch{}return open()}
- if(i){show('man');$('info').textContent=`圖面日期 ${i.date}，共 ${mb(i.size)} MB，已全部存在這支手機裡。`;return}
+ const i=await installed(),manage=location.hash=='#manage',update=location.hash=='#update';
+ if(i&&!manage&&!update){try{await navigator.serviceWorker.ready}catch{}return open()}
+ if(i&&update)return askGet(true);
+ if(i){show('man');$('info').textContent=`目前是 ${i.date} 版，共 ${mb(i.size)} MB，已全部存在這支手機裡。`;return}
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(ios&&!alone)show('add');else askGet();
 })();
