@@ -9,7 +9,7 @@ const installed=()=>readJ('app/.installed');
 async function getMeta(){const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)throw Error('net');return meta=await r.json()}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
-async function keyOf(pw,m){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+async function keyOf(pw,m){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.replace(/[^A-Za-z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unhex(m.salt),iterations:m.iter},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function pull(p,on){const r=await fetch(p.f,{cache:'no-store'});if(!r.ok)throw Error('net');
  const b=new Uint8Array(p.size),rd=r.body.getReader();let n=0;
