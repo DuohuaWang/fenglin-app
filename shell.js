@@ -36,7 +36,7 @@ async function install(pw){
 }
 const open=()=>location.replace('app/index.html');
 async function askGet(up){show('get');$('lead').textContent='輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。';
- try{const m=await getMeta(),t=mb(m.packs.reduce((a,p)=>a+p.size,0));$('lead').textContent=(up?'輸入密碼後，下載新版圖面。':'輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。')+`大小約 ${t} MB，建議連上 Wi-Fi 再下載。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
+ try{const m=await getMeta(),c=await caches.open(DATA);let n=0;for(const p of m.packs)if(!await c.match(BASE+'app/.pack-'+p.id))n+=p.size;const t=Math.max(1,mb(n));$('lead').textContent=(up?'輸入密碼後，下載新版圖面。':'輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。')+`${up||n<9e7?'還要下載':'大小'}約 ${t} MB${t>20?'，建議連上 Wi-Fi 再下載':''}。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
 $('f').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(!pw.trim()){$('err').textContent='請先輸入密碼。';return}
  $('err').textContent='';$('run').hidden=false;$('dl').disabled=true;$('pct').textContent='正在確認密碼';$('pw').blur();
  try{await swReady();await install(pw);open()}
