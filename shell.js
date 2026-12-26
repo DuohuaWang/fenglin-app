@@ -2,6 +2,8 @@ const $=i=>document.getElementById(i),DATA='fl-data',BASE=new URL('./',location.
 const show=i=>{for(const s of['add','get','man'])$(s).hidden=s!=i};
 const mb=n=>Math.round(n/1e6);
 let meta=null;
+// 離線功能沒啟動就不要讓人一直等
+let reg=null;const swReady=()=>Promise.race([Promise.all([reg,navigator.serviceWorker.ready]),new Promise((_,no)=>setTimeout(()=>no(Error('sw')),20000))]).catch(()=>{throw Error('sw')});
 const readJ=async u=>{const r=await(await caches.open(DATA)).match(BASE+u);return r?r.json():null};
 const installed=()=>readJ('app/.installed');
 async function getMeta(){const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)throw Error('net');return meta=await r.json()}
@@ -37,8 +39,8 @@ async function askGet(up){show('get');$('lead').textContent='輸入密碼後，�
  try{const m=await getMeta(),t=mb(m.packs.reduce((a,p)=>a+p.size,0));$('lead').textContent=(up?'輸入密碼後，下載新版圖面。':'輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。')+`大小約 ${t} MB，建議連上 Wi-Fi 再下載。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
 $('f').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(!pw.trim()){$('err').textContent='請先輸入密碼。';return}
  $('err').textContent='';$('run').hidden=false;$('dl').disabled=true;$('pct').textContent='正在確認密碼';$('pw').blur();
- try{await navigator.serviceWorker.ready;await install(pw);open()}
- catch(x){$('run').hidden=x.message=='pw';$('err').textContent=x.message=='pw'?'密碼不對，請再輸入一次。':x.name=='QuotaExceededError'?'手機空間不夠，請清出一些空間後再試。':'下載中斷了。請確認網路，再按一次「下載圖面」，會從停下的地方繼續。';$('dl').textContent='下載圖面'}
+ try{await swReady();await install(pw);open()}
+ catch(x){$('run').hidden=x.message=='pw'||x.message=='sw';$('err').textContent=x.message=='sw'?'離線功能沒有啟動。請關掉這一頁，用 Safari 重新打開再試。':x.message=='pw'?'密碼不對，請再輸入一次。':x.name=='QuotaExceededError'?'手機空間不夠，請清出一些空間後再試。':'下載中斷了。請確認網路，再按一次「下載圖面」，會從停下的地方繼續。';$('dl').textContent='下載圖面'}
  $('dl').disabled=false};
 $('skip').onclick=()=>askGet();
 $('back').onclick=open;
@@ -46,9 +48,9 @@ $('chk').onclick=async()=>{$('msg').textContent='檢查中';try{const m=await ge
 let sure=0;$('del').onclick=async()=>{if(!sure){sure=1;$('del').textContent='再按一次就刪除';$('msg').textContent='刪除後要連網重新下載，才能再看圖面。';return}await caches.delete(DATA);location.replace('./')};
 (async()=>{
  if(!('serviceWorker'in navigator)||!window.caches||!crypto.subtle){show('get');$('f').hidden=true;$('err').textContent='這個瀏覽器不能存離線資料。請用 Safari 開啟，並關掉私密瀏覽。';return}
- navigator.serviceWorker.register('sw.js');
+ reg=navigator.serviceWorker.register('sw.js');reg.catch(()=>{});
  const i=await installed(),manage=location.hash=='#manage';
- if(i&&!manage){await navigator.serviceWorker.ready;return open()}
+ if(i&&!manage){try{await navigator.serviceWorker.ready}catch{}return open()}
  if(i){show('man');$('info').textContent=`圖面日期 ${i.date}，共 ${mb(i.size)} MB，已全部存在這支手機裡。`;return}
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(ios&&!alone)show('add');else askGet();
