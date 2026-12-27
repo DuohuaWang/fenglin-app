@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),DATA='fl-data',BASE=new URL('./',location.href).href;
-const show=i=>{for(const s of['add','get','man'])$(s).hidden=s!=i};
+const show=i=>{for(const s of['add','get','man'])$(s).hidden=s!=i;document.body.className=''};
 const mb=n=>Math.round(n/1e6);
 let meta=null;
 // 離線功能沒啟動就不要讓人一直等
@@ -32,6 +32,7 @@ async function install(pw){
  for(const f of m.files)if(!await c.match(BASE+'app/'+f))throw Error('part');
  for(const r of await c.keys())if(!keep.has(r.url)&&!r.url.endsWith('/app/.installed'))await c.delete(r);
  await c.put(BASE+'app/.installed',new Response(JSON.stringify({v:m.v,date:m.date,size:total,n:m.files.length})));
+ try{sessionStorage.removeItem('intro')}catch{}
  }finally{lock?.release?.()}
 }
 const open=()=>location.replace('app/index.html');

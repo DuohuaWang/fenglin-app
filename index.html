@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+body.wait{background:#cfe3f3}body.wait main{visibility:hidden}
 body{margin:0;min-height:100dvh;background:#fff1bd;color:#10203f;font:17px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px)}
 main{max-width:430px;margin:auto}
 #logo{width:76px;height:76px;border-radius:17px;display:block}
@@ -22,7 +23,7 @@ button.plain{border:0;text-decoration:underline;text-underline-offset:4px}
 progress{width:100%;height:14px;accent-color:#0a6f72;margin:18px 0 6px;display:block}
 #err{color:#a81a10;font-weight:600;margin:12px 0 0}.s{font-size:15px;color:#3c4a66}
 svg.i{width:1.25em;height:1.25em;vertical-align:-.25em}
-</style></head><body><main>
+</style></head><body class="wait"><script>setTimeout(()=>document.body.className='',2500)</script><main>
 <img id="logo" src="icon-180.png" alt=""><h1>鳳林國中工程圖</h1>
 <section id="add" hidden><p>先加到主畫面，再從主畫面打開，才能離線使用。</p>
 <ol><li>用 Safari 開啟這一頁，點分享按鈕 <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="方框加向上箭頭"><path d="M8 10H5v11h14V10h-3M12 15V3M8 7l4-4 4 4"/></svg>。看不到時，先點右下角的「⋯」。</li><li>往下找，選「加入主畫面」。</li><li>如果有「以網頁 App 開啟」，保持打開，再點「加入」。</li><li>回到主畫面，點「鳳林圖面」。</li></ol>
