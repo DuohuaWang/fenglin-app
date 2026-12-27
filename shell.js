@@ -37,7 +37,10 @@ async function install(pw){
 const open=()=>location.replace('app/index.html');
 async function askGet(up){show('get');$('lead').textContent='輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。';
  try{const m=await getMeta(),c=await caches.open(DATA);let n=0;for(const p of m.packs)if(!await c.match(BASE+'app/.pack-'+p.id))n+=p.size;const t=Math.max(1,mb(n));$('lead').textContent=(up?'輸入密碼後，下載新版圖面。':'輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。')+`${up||n<9e7?'還要下載':'大小'}約 ${t} MB${t>20?'，建議連上 Wi-Fi 再下載':''}。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
-$('f').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(!pw.trim()){$('err').textContent='請先輸入密碼。';return}
+// 剛換版時可能還是舊的頁面，沒有「顯示」按鈕
+function mask(on){if(!$('eye'))return;$('pw').type=on?'password':'text';$('eye').textContent=on?'顯示':'隱藏';$('eye').setAttribute('aria-label',on?'顯示密碼':'隱藏密碼')}
+if($('eye'))$('eye').onclick=()=>mask($('pw').type=='text');
+$('f').onsubmit=async e=>{e.preventDefault();mask(true);const pw=$('pw').value;if(!pw.trim()){$('err').textContent='請先輸入密碼。';return}
  $('err').textContent='';$('run').hidden=false;$('dl').disabled=true;$('pct').textContent='正在確認密碼';$('pw').blur();
  try{await swReady();await install(pw);open()}
  catch(x){$('run').hidden=x.message=='pw'||x.message=='sw';$('err').textContent=x.message=='sw'?'離線功能沒有啟動。請關掉這一頁，用 Safari 重新打開再試。':x.message=='pw'?'密碼不對，請再輸入一次。':x.name=='QuotaExceededError'?'手機空間不夠，請清出一些空間後再試。':'下載中斷了。請確認網路，再按一次「下載圖面」，會從停下的地方繼續。';$('dl').textContent='下載圖面'}
