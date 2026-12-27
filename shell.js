@@ -1,5 +1,11 @@
 const $=i=>document.getElementById(i),DATA='fl-data',BASE=new URL('./',location.href).href;
-const show=i=>{for(const s of['add','get','man'])$(s).hidden=s!=i;document.body.className=''};
+const show=i=>{for(const s of['add','get','man'])$(s).hidden=s!=i;document.body.className=i=='man'?'':'film';if(i!='man')film()};
+// 片頭是公開的檔案，不用密碼就能看。整段讀進來再播，停在最後一格；不能自動播時只顯示最後一格
+let shown=0;async function film(){const f=$('film'),v=f&&f.firstChild;if(!v||shown)return;shown=1;
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content='#cfe3f3';
+ const still=()=>{v.remove();f.style.backgroundImage='url(intro.webp)'};
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return still();
+ try{const r=await fetch('intro.mp4');if(!r.ok)throw 0;v.muted=true;v.src=URL.createObjectURL(await r.blob());await v.play();try{sessionStorage.intro=1}catch{}}catch{still()}}
 const mb=n=>Math.round(n/1e6);
 let meta=null;
 // 離線功能沒啟動就不要讓人一直等
@@ -32,12 +38,11 @@ async function install(pw){
  for(const f of m.files)if(!await c.match(BASE+'app/'+f))throw Error('part');
  for(const r of await c.keys())if(!keep.has(r.url)&&!r.url.endsWith('/app/.installed'))await c.delete(r);
  await c.put(BASE+'app/.installed',new Response(JSON.stringify({v:m.v,date:m.date,size:total,n:m.files.length})));
- try{sessionStorage.removeItem('intro')}catch{}
  }finally{lock?.release?.()}
 }
 const open=()=>location.replace('app/index.html');
-async function askGet(up){show('get');$('lead').textContent='輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。';
- try{const m=await getMeta(),c=await caches.open(DATA);let n=0;for(const p of m.packs)if(!await c.match(BASE+'app/.pack-'+p.id))n+=p.size;const t=Math.max(1,mb(n));$('lead').textContent=(up?'輸入密碼後，下載新版圖面。':'輸入密碼後，圖面和 3D 會全部存到手機裡，之後沒有網路也能看。')+`${up||n<9e7?'還要下載':'大小'}約 ${t} MB${t>20?'，建議連上 Wi-Fi 再下載':''}。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
+async function askGet(up){show('get');$('lead').textContent='輸入密碼，把圖面存到手機，之後沒有網路也能看。';
+ try{const m=await getMeta(),c=await caches.open(DATA);let n=0;for(const p of m.packs)if(!await c.match(BASE+'app/.pack-'+p.id))n+=p.size;const t=Math.max(1,mb(n));$('lead').textContent=up?`輸入密碼，下載新版圖面（約 ${t} MB）。`:`輸入密碼，把圖面存到手機，之後沒有網路也能看。${n<9e7?'還要下載':''}約 ${t} MB${t>20?'，建議用 Wi-Fi':''}。`}catch{$('err').textContent='現在沒有網路。第一次下載需要連上網路。'}}
 // 剛換版時可能還是舊的頁面，沒有「顯示」按鈕
 function mask(on){if(!$('eye'))return;$('pw').type=on?'password':'text';$('eye').textContent=on?'顯示':'隱藏';$('eye').setAttribute('aria-label',on?'顯示密碼':'隱藏密碼')}
 if($('eye'))$('eye').onclick=()=>mask($('pw').type=='text');
